@@ -1,0 +1,49 @@
+name: Generate Project Files
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  generate-files:
+    runs-on: ubuntu-latest
+
+    steps:
+      # Step 1: Checkout the repo
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      # Step 2: Generate folders and files
+      - name: Generate project structure
+        run: |
+          echo "Creating project directories..."
+          mkdir -p src assets/shaders
+
+          echo "Creating source files..."
+          # Define files in src
+          for file in main.cpp Polygon.cpp Polygon.hpp Particle.cpp Particle.hpp AudioEngine.cpp AudioEngine.hpp GUI.cpp GUI.hpp Utils.hpp; do
+            touch "src/$file"
+          done
+
+          echo "Creating shader files..."
+          touch assets/shaders/vertex.glsl assets/shaders/fragment.glsl
+
+          echo "Creating README and CMakeLists"
+          touch README.md CMakeLists.txt
+
+          # Optional: Generate hundreds of placeholder files
+          echo "Creating placeholder files..."
+          for i in $(seq 1 100); do
+            touch "src/placeholder_$i.cpp"
+            touch "src/placeholder_$i.hpp"
+          done
+
+      # Step 3: Commit and push generated files
+      - name: Commit and push files
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add .
+          git commit -m "Generated project structure via GitHub Actions" || echo "No changes to commit"
+          git push
